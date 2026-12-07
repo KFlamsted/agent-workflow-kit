@@ -249,7 +249,7 @@ test('copy-agents injects matching prompts into copied harness configurations', 
   assert.ok(copilotCleanSolidOutput.startsWith(copilotCleanSolidSource));
   assert.ok(copilotCleanSolidOutput.endsWith(cleanSolidPrompt));
   assert.equal(countOccurrences(copilotCleanSolidOutput, cleanSolidPrompt), 1);
-  assert.match(copilotCleanSolidSource, /model: claude-opus-5/);
+  assert.match(copilotCleanSolidSource, /model: gemini-4-neon/);
   assert.match(copilotCleanSolidSource, /user-invocable: false/);
   assert.match(copilotCleanSolidSource, /disable-model-invocation: false/);
   assert.match(copilotCleanSolidSource, /tools: \[read, search, execute\]/);
