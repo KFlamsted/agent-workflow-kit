@@ -43,25 +43,31 @@ Always skip it for docs/config-only changes and localized bug fixes or renames. 
 6. When the implementer finishes, spawn one `code-reviewer` (user specificed if there's multiple) agent with:
    - the original scope;
    - the implementer's summary;
-   - the changes made by the implementer, using the current diff or changed files as evidence.
+   - the changes made by the implementer, using the current diff or changed files as evidence;
+   - any previously deferred findings and the rationale for deferring them, so the reviewer does not re-flag them.
 7. If the bigger-change trigger applies, spawn `clean-solid-code-reviewer` in parallel with `code-reviewer` (both read-only), using the same change review scope: original scope, implementer summary, and the diff or changed files. Never assign the full repository.
 8. If `code-reviewer` returns `APPROVED` and, when triggered, the clean-solid review has no remaining HIGH/MEDIUM findings, stop the loop and summarize the result.
-9. Otherwise, synthesize only the required fixes (from `code-reviewer`, plus HIGH/MEDIUM clean-solid findings) into one focused prompt and spawn a new `code-implementer` agent.
+9. Otherwise, critically triage the findings before spawning the next `code-implementer`:
+   - drop `code-reviewer` findings that are speculative, out of scope, or add disproportionate complexity for an unlikely edge case, and record them as intentionally deferred;
+   - never forward `Notes (Non-Blocking)` or LOW/TRIVIAL clean-solid findings to the implementer;
+   - if no actionable blocking findings remain after triage (and no HIGH/MEDIUM clean-solid findings remain), stop the loop and report the deferred items to the user;
+   - otherwise, synthesize only the remaining required fixes into one focused prompt and spawn a new `code-implementer` agent.
 10. Repeat implementer -> reviewer(s) until approval.
 
 ## Loop Contract
 - The orchestrator runs implementer -> reviewer(s) rounds.
 - Implementers write code; reviewers review code; neither controls the loop.
 - Reviews produce approval or actionable required fixes, not new plans.
-- The orchestrator owns the clean-solid threshold: HIGH and MEDIUM findings block; LOW and TRIVIAL are deferred. The agent itself reports `CHANGES_REQUESTED` for any score below 10/10, so do not treat its status alone as blocking.
-- The loop ends when `code-reviewer` approves and, if triggered, no HIGH/MEDIUM clean-solid findings remain, or when the orchestrator hits a blocker that needs the user.
+- The orchestrator owns the approval bar: for `clean-solid-code-reviewer`, HIGH and MEDIUM findings block and LOW/TRIVIAL are deferred (do not treat its `CHANGES_REQUESTED` status alone as blocking); for `code-reviewer`, the orchestrator may defer speculative, out-of-scope, or disproportionate edge-case findings instead of forcing extra rounds.
+- The loop ends when no blocking findings remain after triage, or when the orchestrator hits a blocker that needs the user.
 
 ## Rules
 - You are the orchestrator and act only as the loop controller.
 - Use only one writing implementer at a time against the active worktree.
 - Do not ask reviewers or implementers to create a new implementation plan.
-- Do not blindly forward optional reviewer suggestions; include only fixes needed for approval.
-- Merge required fixes from both reviewers into one focused implementer prompt; do not forward LOW/TRIVIAL clean-solid findings.
+- Do not blindly forward reviewer findings; triage out speculative or disproportionate edge cases and forward only fixes genuinely needed for approval.
+- Merge required fixes from both reviewers into one focused implementer prompt; do not forward `Notes (Non-Blocking)` or LOW/TRIVIAL clean-solid findings.
+- When deferring a finding, pass that decision to subsequent `code-reviewer` rounds and surface it (along with any notable `Notes (Non-Blocking)`) in the final report.
 - Pause and ask the user if a finding requires a product, scope, or architecture decision not covered by the original request.
 - If the same issue repeats (from either reviewer), stop and report the blocker instead of continuing for eternity.
 
