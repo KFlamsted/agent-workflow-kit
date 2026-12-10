@@ -86,6 +86,14 @@ Loading a `.gdshaderinc` alone does not compile it. If no shader `#include`s it,
 
 ### Scene
 
+Run the game, which loads `application/run/main_scene`. An empty main scene aborts. A `uid://` main scene aborts until import has filled the UID cache.
+
+```bash
+"$GODOT" --headless --rendering-driver dummy --path "$PROJ" --quit-after 1
+```
+
+Run one scene the same way:
+
 ```bash
 "$GODOT" --headless --rendering-driver dummy --path "$PROJ" \
   --quit-after 1 --scene res://path/scene.tscn
@@ -124,7 +132,17 @@ Parse failures: `res://file.tres:LINE - Parse Error: ...`
   --script res://tools/verify.gd -- --scene res://path/scene.tscn
 ```
 
-User args start at `--` or `++` (`OS.get_cmdline_user_args()`). `--script` replaces the main loop, so a positional `.tscn` is not instanced.
+User args start at `--` or `++` (`OS.get_cmdline_user_args()`). `--script` replaces the main loop. A positional path before `--` that ends in `.tscn`, `.scn`, `.escn`, `.res`, or `.tres` is still instanced as the current scene. Args after `--` are not.
+
+To write a file, do that in the script and `quit()`. Edit `.gd`, `.tscn`, and `.tres` as text unless Godot has to save the file.
+
+```gdscript
+extends SceneTree
+
+func _initialize() -> void:
+	var err := ResourceSaver.save(Resource.new(), "res://data/out.tres")
+	quit(0 if err == OK else 1)
+```
 
 `Can't load the script "..." as it doesn't inherit from SceneTree or MainLoop.` If the script cannot be instantiated, the process exits 1 with no message. Autoloads are created for a `--script` game run, not for `--import`, `--check-only`, or any command that opens the editor. `quit(n)` sets the exit code. `quit()` with no argument is 0. `push_error` without `quit(1)` still exits 0.
 

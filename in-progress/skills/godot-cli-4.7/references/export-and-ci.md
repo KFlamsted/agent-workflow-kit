@@ -25,9 +25,11 @@ The preset name must match `export_presets.cfg` exactly, including spaces. Quote
 mkdir -p "$PROJ/build"
 "$GODOT" --headless --rendering-driver dummy --path "$PROJ" \
   --export-pack "Preset Name" build/game.pck
+"$GODOT" --headless --rendering-driver dummy --path "$PROJ" \
+  --export-release "Preset Name" build/game
 ```
 
-`--export-pack` skips the export-template check. `--export-release` and `--export-debug` fail with exit 1 when templates are missing or the preset is misconfigured: `Cannot export project with preset "..." due to configuration errors:`, then `Project export for preset "..." failed.`
+`--export-pack` skips the export-template check. Use it to prove the project packs. `--export-release` writes the preset's binary. `--export-debug` is the same command with `--export-debug`. Both fail with exit 1 when templates are missing or the preset is misconfigured: `Cannot export project with preset "..." due to configuration errors:`, then `Project export for preset "..." failed.`
 
 Pass: exit 0 and the output file exists. `completed with warnings` is still exit 0. A missing output file is a failure even when the exit code is 0.
 
