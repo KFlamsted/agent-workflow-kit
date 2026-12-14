@@ -249,7 +249,7 @@ test('copy-agents injects matching prompts into copied harness configurations', 
   assert.ok(copilotCleanSolidOutput.startsWith(copilotCleanSolidSource));
   assert.ok(copilotCleanSolidOutput.endsWith(cleanSolidPrompt));
   assert.equal(countOccurrences(copilotCleanSolidOutput, cleanSolidPrompt), 1);
-  assert.match(copilotCleanSolidSource, /model: gemini-4-neon/);
+  assert.match(copilotCleanSolidSource, /model: gpt-6\.3-astra/);
   assert.match(copilotCleanSolidSource, /user-invocable: false/);
   assert.match(copilotCleanSolidSource, /disable-model-invocation: false/);
   assert.match(copilotCleanSolidSource, /tools: \[read, search, execute\]/);
@@ -269,7 +269,7 @@ test('copy-agents injects matching prompts into copied harness configurations', 
   assert.ok(codexCleanSolidOutput.startsWith(codexCleanSolidSource));
   assert.ok(codexCleanSolidOutput.endsWith(codexCleanSolidInstructions));
   assert.equal(countOccurrences(codexCleanSolidOutput, 'developer_instructions ='), 1);
-  assert.match(codexCleanSolidSource, /model = "gpt-6\.1-sol"/);
+  assert.match(codexCleanSolidSource, /model = "gpt-6\.3-astra"/);
   assert.match(codexCleanSolidSource, /model_reasoning_effort = "medium"/);
   assert.match(codexCleanSolidSource, /sandbox_mode = "read-only"/);
 
